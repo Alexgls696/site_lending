@@ -8,11 +8,11 @@
  */
 
 window.POTOK_ANALYTICS_CONFIG = {
-  // 1. Яндекс.Метрика: вставьте числовой ID счётчика (например, 105612283). 0 = выключено.
-  YM_COUNTER_ID: 0,
+  // 1. Яндекс.Метрика: 
+  YM_COUNTER_ID: 114761237,
 
   // 2. Google Analytics 4: вставьте Measurement ID (например, "G-XXXXXXXXXX"). "" = выключено.
-  GA4_MEASUREMENT_ID: "",
+  GA4_MEASUREMENT_ID: "G-8RB0QR9W6N",
 
   // 3. VK Пиксель (VK Реклама / Top.Mail.Ru): вставьте ID пикселя (например, "3512345"). "" = выключено.
   VK_PIXEL_ID: "",
