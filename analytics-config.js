@@ -12,7 +12,7 @@ window.POTOK_ANALYTICS_CONFIG = {
   YM_COUNTER_ID: 114761237,
 
   // 2. Google Analytics 4: вставьте Measurement ID (например, "G-XXXXXXXXXX"). "" = выключено.
-  GA4_MEASUREMENT_ID: "G-8RB0QR9W6N",
+  GA4_MEASUREMENT_ID: "G-CBERZ8ZNXP",
 
   // 3. VK Пиксель (VK Реклама / Top.Mail.Ru): вставьте ID пикселя (например, "3512345"). "" = выключено.
   VK_PIXEL_ID: "",
