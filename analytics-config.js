@@ -83,17 +83,18 @@ window.POTOK_ANALYTICS_CONFIG = {
       const basePayload = Object.assign({}, eventParams || {}, utmData);
       const targets = [];
 
-      // Яндекс.Метрика
-      if (cfg.YM_COUNTER_ID && Number(cfg.YM_COUNTER_ID) > 0 && typeof window.ym === "function") {
-        window.ym(Number(cfg.YM_COUNTER_ID), "reachGoal", eventName, basePayload);
-        targets.push("YM#" + cfg.YM_COUNTER_ID);
+      let doneCalled = false;
+      function finishOnce() {
+        if (doneCalled) return;
+        doneCalled = true;
+        if (typeof callback === "function") callback();
       }
 
-      // Google Analytics 4 (с явным debug_mode для стабильной работы DebugView)
+      // Google Analytics 4 (с transport_type: beacon, чтобы хит не обрывался при редиректе)
       const gaName = GA4_EVENT_MAP[eventName] || eventName;
       if (cfg.GA4_MEASUREMENT_ID && typeof window.gtag === "function") {
         const gaPayload = Object.assign(
-          { send_to: cfg.GA4_MEASUREMENT_ID },
+          { send_to: cfg.GA4_MEASUREMENT_ID, transport_type: "beacon" },
           cfg.GA4_DEBUG_MODE || params.get("ga_debug") === "1" ? { debug_mode: true } : {},
           basePayload
         );
@@ -101,13 +102,22 @@ window.POTOK_ANALYTICS_CONFIG = {
         targets.push("GA4:" + gaName);
       }
 
+      // Яндекс.Метрика (используем встроенный callback Метрики перед редиректом + страховка 1500 мс)
+      if (cfg.YM_COUNTER_ID && Number(cfg.YM_COUNTER_ID) > 0 && typeof window.ym === "function") {
+        if (typeof callback === "function") {
+          window.ym(Number(cfg.YM_COUNTER_ID), "reachGoal", eventName, basePayload, finishOnce);
+          setTimeout(finishOnce, 1500);
+        } else {
+          window.ym(Number(cfg.YM_COUNTER_ID), "reachGoal", eventName, basePayload);
+        }
+        targets.push("YM#" + cfg.YM_COUNTER_ID);
+      } else if (typeof callback === "function") {
+        setTimeout(finishOnce, 300);
+      }
+
       const timeStr = new Date().toTimeString().slice(0, 8);
       eventLog.push({ event: eventName, params: basePayload, targets: targets, time: timeStr });
       console.log("[PotokAnalytics]", eventName, basePayload, "->", targets.join(" | "));
-
-      if (typeof callback === "function") {
-        setTimeout(callback, 450);
-      }
     }
   };
 
