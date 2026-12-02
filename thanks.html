@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Добро пожаловать в «Поток» — регистрация подтверждена</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563eb'/><text x='16' y='22' font-family='Arial' font-size='18' font-weight='bold' text-anchor='middle' fill='white'>П</text></svg>" />
   <script src="analytics-config.js"></script>
   <style>
     :root {
@@ -49,9 +50,9 @@
 </head>
 <body>
   <div class="card">
-    <div class="ok-badge">✓ Заявка на вход подтверждена (страница thanks.html)</div>
+    <div class="ok-badge">✓ Тестовая регистрация подтверждена (учебный прототип)</div>
     <h1>Ваш доступ в личное «Избранное» готов</h1>
-    <p id="welcome-meta">Мы зафиксировали вашу регистрацию. Начните с загрузки первого файла или импорта архива из Telegram — заполнять профиль сейчас не нужно.</p>
+    <p id="welcome-meta">Тестовая форма обработана локально без передачи реальных данных. Начните с загрузки первого файла или импорта архива из Telegram.</p>
 
     <div class="box">
       <h3>Шаг 1 (Т2): Импортируйте файлы из Telegram</h3>
@@ -63,9 +64,9 @@
 
     <div class="box">
       <h3>Шаг 2 (Т3): Пригласите того, с кем обмениваетесь файлами</h3>
-      <p style="margin-bottom: 6px;">Приглашённый собеседник после ввода кода сразу попадёт в общий чат с вами — без лишних экранов профиля.</p>
+      <p style="margin-bottom: 6px;">Приглашённый собеседник после входа сразу попадёт в общий чат с вами — без лишних экранов профиля.</p>
       <div class="invite-row">
-        <input type="text" id="invite-link-input" readonly value="https://potok-chat.example/invite/u-2026-demo" />
+        <input type="text" id="invite-link-input" readonly value="" />
         <button type="button" class="btn btn-primary" id="copy-invite-btn">Скопировать приглашение</button>
       </div>
       <div class="copied-msg" id="copied-msg"></div>
@@ -82,7 +83,7 @@
     const tariff = q.get("tariff") === "premium_149" ? "Premium (149 ₽/мес, пробный)" : "Базовый (0 ₽/мес)";
     const method = q.get("method") || "email";
     document.getElementById("welcome-meta").textContent =
-      `Выбран тариф: ${tariff}, способ входа: ${method}. Профиль и аватар вы сможете настроить позже — сначала проверьте ИИ-поиск на своих документах.`;
+      `Выбран тариф: ${tariff}, способ входа: ${method}. Реальная отправка на сервер не выполняется — это локальное подтверждение учебного прототипа.`;
 
     const randomCode = Math.random().toString(36).slice(2, 8);
     const inviteInput = document.getElementById("invite-link-input");
@@ -93,7 +94,7 @@
       if (navigator.clipboard) {
         navigator.clipboard.writeText(inviteInput.value).catch(() => {});
       }
-      document.getElementById("copied-msg").textContent = "Ссылка скопирована! Событие invite_link_created отправлено в трекеры.";
+      document.getElementById("copied-msg").textContent = "Ссылка скопирована (событие invite_link_created / share отправлено).";
       window.PotokAnalytics.track("invite_link_created", { invite_code: randomCode });
     });
 

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Поток — веб-мессенджер, который помнит ваши файлы</title>
   <meta name="description" content="Найдите любой файл из переписки по смыслу, а не по дате. Дополнение к Telegram для учёбы и работы: ИИ-поиск по PDF и DOCX, сводки без скачивания, честное шифрование." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563eb'/><text x='16' y='22' font-family='Arial' font-size='18' font-weight='bold' text-anchor='middle' fill='white'>П</text></svg>" />
   <script src="analytics-config.js"></script>
   <style>
     :root {
@@ -37,7 +38,7 @@
     /* Header */
     header {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -137,6 +138,10 @@
       border-radius: 8px; background: var(--primary-soft); color: var(--primary);
       font-weight: 700; font-size: 14px; margin-bottom: 12px;
     }
+    .scenario-tag {
+      display: inline-block; font-size: 12px; font-weight: 700; color: var(--primary);
+      background: var(--primary-soft); padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
 
     /* Topic Clusters */
     .cluster-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
@@ -151,7 +156,7 @@
     .cluster-item strong { display: block; font-size: 14.5px; margin-bottom: 4px; }
     .cluster-item span { font-size: 13px; color: var(--muted); }
 
-    /* Honest Security Block (Above FAQ per T4) */
+    /* Honest Security Block */
     .security-box {
       background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 18px; padding: 30px;
     }
@@ -185,6 +190,10 @@
       display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 32px; align-items: center;
     }
     .signup-wrap p { color: #cbd5e1; font-size: 15px; margin-top: 10px; }
+    .proto-note {
+      margin-top: 16px; padding: 10px 14px; border-radius: 10px;
+      background: rgba(255,255,255,0.08); font-size: 13px; color: #cbd5e1;
+    }
     .signup-form { background: #ffffff; color: var(--text); border-radius: 14px; padding: 24px; }
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
@@ -193,6 +202,7 @@
       font-size: 14.5px; outline: none;
     }
     .form-group input:focus { border-color: var(--primary); }
+    .form-group input.invalid { border-color: #dc2626; }
     .validation-hint { font-size: 12px; margin-top: 5px; min-height: 16px; color: var(--muted); }
     .validation-hint.ok { color: var(--success); }
     .validation-hint.err { color: #dc2626; }
@@ -205,30 +215,6 @@
     .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
     .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
     .footer-links a:hover { color: var(--primary); }
-
-    /* Analytics Debug Panel */
-    .debug-toggle {
-      position: fixed; right: 18px; bottom: 18px; z-index: 60;
-      background: #0f172a; color: #fff; border: 1px solid #334155;
-      border-radius: 999px; padding: 9px 15px; font-size: 12.5px; font-weight: 600;
-      cursor: pointer; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-      display: flex; align-items: center; gap: 8px;
-    }
-    .debug-badge { background: var(--primary); color: #fff; padding: 1px 7px; border-radius: 999px; font-size: 11px; }
-    .debug-drawer {
-      display: none; position: fixed; right: 18px; bottom: 64px; z-index: 60;
-      width: 340px; max-height: 380px; overflow-y: auto;
-      background: #0f172a; color: #e2e8f0; border: 1px solid #334155;
-      border-radius: 14px; padding: 14px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
-      font-size: 12px;
-    }
-    .debug-drawer.open { display: block; }
-    .debug-status { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 10px; }
-    .debug-status span { background: #1e293b; padding: 3px 8px; border-radius: 6px; font-size: 11px; }
-    .debug-item { border-top: 1px solid #1e293b; padding: 7px 0; }
-    .debug-item-top { display: flex; justify-content: space-between; color: #38bdf8; }
-    .debug-item-meta { color: #94a3b8; font-size: 11px; margin-top: 2px; }
-    .debug-item-params { color: #cbd5e1; font-size: 11px; word-break: break-all; margin-top: 2px; }
 
     @media (max-width: 880px) {
       .hero-grid, .grid-3, .grid-2, .cluster-list, .signup-wrap { grid-template-columns: 1fr; }
@@ -265,7 +251,7 @@
         <h1>Найдите любой файл из переписки по смыслу, а не по дате</h1>
         <p class="hero-sub">
           Храните методички, договоры, PDF и рабочие проекты в личном «Избранном» и общих чатах.
-          ИИ разбирает содержимое вложений и контекст сообщений рядом — нужный документ находится за 3 секунды, а сводку можно прочитать без скачивания.
+          ИИ разбирает содержимое вложений и контекст сообщений рядом — нужный документ находится за секунды, а сводку можно прочитать без скачивания.
         </p>
         <div class="hero-actions">
           <a href="#signup" class="btn btn-primary" data-cta="hero">Открыть «Избранное» бесплатно</a>
@@ -274,7 +260,7 @@
         <div class="hero-note">
           <span>Не требует замены Telegram</span>
           <span>Полезен в одиночку без контактов</span>
-          <span>Без рекламы и сторонних трекеров в чатах</span>
+          <span>Учебный проект · без рекламы</span>
         </div>
       </div>
 
@@ -285,14 +271,14 @@
           <span class="demo-tag">GigaChat / LLM</span>
         </div>
         <div class="search-box">
-          <input type="text" id="demo-query" placeholder="Например: договор аренды, статистика, Kafka..." value="критерий Стьюдента" />
+          <input type="text" id="demo-query" placeholder="Например: договор, статистика, Kafka..." value="критерий Стьюдента" />
           <button type="button" class="btn btn-primary" id="demo-search-btn">Найти</button>
         </div>
         <div class="chips">
           <button type="button" class="chip active" data-demo-chip="критерий Стьюдента">критерий Стьюдента</button>
           <button type="button" class="chip" data-demo-chip="срок сдачи договора">срок сдачи договора</button>
           <button type="button" class="chip" data-demo-chip="очередь сообщений Kafka">очередь сообщений Kafka</button>
-          <button type="button" class="chip" data-demo-chip="присылала Маша">«присылала Маша» (контекст)</button>
+          <button type="button" class="chip" data-demo-chip="шаблон слайдов">«шаблон слайдов» (контекст)</button>
         </div>
         <div class="demo-results" id="demo-results"></div>
       </div>
@@ -310,7 +296,7 @@
         <div class="card">
           <div class="step-num">1</div>
           <h3>Личное «Избранное» на старте</h3>
-          <p>Сразу после входа открывается ваше файловое пространство вместо пустого списка чатов. Перетащите PDF, DOCX, презентации или скриншоты.</p>
+          <p>Сразу после входа открывается ваше файловое пространство вместо пустого списка чатов. Загружайте PDF, DOCX, презентации и изображения.</p>
         </div>
         <div class="card">
           <div class="step-num">2</div>
@@ -320,7 +306,7 @@
         <div class="card">
           <div class="step-num">3</div>
           <h3>Краткие ИИ-сводки за секунду</h3>
-          <p>Проверьте, тот ли это документ, по краткому резюме в ленте — без скачивания 40-страничного PDF на телефон.</p>
+          <p>Проверьте, тот ли это документ, по краткому резюме в ленте — без скачивания объёмного PDF на смартфон.</p>
         </div>
       </div>
       <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
@@ -337,7 +323,7 @@
     <div class="container">
       <div class="section-head">
         <h2>Автоподборки по темам и поиск по переписке вокруг файла</h2>
-        <p>Вспомнили только, что «документ кидали перед сессией» или «рядом обсуждали макет»? «Поток» ищет одновременно внутри файла и по соседним сообщениям.</p>
+        <p>Вспомнили только, что «документ кидали перед сессией» или «рядом обсуждали сроки»? «Поток» ищет одновременно внутри файла и по соседним сообщениям.</p>
       </div>
       <div class="cluster-tabs" id="cluster-tabs">
         <button type="button" class="cluster-tab active" data-cluster="study">Учёба и сессия</button>
@@ -357,7 +343,7 @@
       <div class="security-box">
         <div class="section-head" style="margin-bottom: 18px;">
           <h2>Где хранятся данные и что именно зашифровано</h2>
-          <p>Говорим прямо, без маркетинговых обещаний, которых нет в архитектуре.</p>
+          <p>Прозрачное описание архитектуры без маркетинговых обещаний, которых нет в ТЗ.</p>
         </div>
         <div class="honest-banner">
           <strong>Честное уточнение:</strong> в «Потоке» используется <strong>шифрование при хранении</strong> на сервисном уровне (не сквозное E2EE-шифрование), чтобы обеспечить серверную ИИ-индексацию и быстрый поиск с любого браузера.
@@ -377,7 +363,7 @@
           </div>
           <div class="card">
             <h3>Ноль рекламы и трекинга внутри чатов</h3>
-            <p>Веб-аналитика работает только на этом промо-лендинге. Внутри самого мессенджера нет рекламных пикселей и продажи пользовательских данных.</p>
+            <p>Веб-аналитика работает только на этом промо-лендинге. Внутри самого мессенджера нет рекламных пикселей и передачи содержимого переписки.</p>
           </div>
         </div>
       </div>
@@ -389,7 +375,7 @@
     <div class="container">
       <div class="section-head">
         <h2>Простые тарифы: базовый поиск всегда бесплатен</h2>
-        <p>Начните без привязки банковской карты. Подписка Premium нужна только при сотнях тяжёлых документов и для офлайн-доступа.</p>
+        <p>Начните без привязки банковской карты. Подписка Premium нужна при большом объёме документов и для офлайн-доступа.</p>
       </div>
       <div class="grid-2">
         <div class="card price-card">
@@ -407,7 +393,7 @@
         </div>
         <div class="card price-card featured">
           <div>
-            <div class="badge" style="margin-bottom: 8px;">Дешевле Telegram Premium и Яндекс 360</div>
+            <div class="badge" style="margin-bottom: 8px;">Ориентир цены — ниже Telegram Premium и Яндекс 360</div>
             <h3>Поток Premium</h3>
             <div class="price-value">149 ₽ <span>/ месяц</span></div>
             <ul class="feature-list">
@@ -423,24 +409,28 @@
     </div>
   </section>
 
-  <!-- SOCIAL PROOF -->
-  <section style="background: #ffffff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <!-- HONEST USE CASES (REPLACES FICTIONAL REVIEWS) -->
+  <section id="scenarios" style="background: #ffffff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
     <div class="container">
       <div class="section-head">
-        <h2>Как «Поток» используют первые учебные и рабочие группы</h2>
+        <h2>Типовые сценарии использования</h2>
+        <p>Демонстрационные сценарии, собранные на основе UX-интервью со студентами и специалистами (без вымышленных отзывов).</p>
       </div>
       <div class="grid-3">
         <div class="card">
-          <p>«Перед сессией перенесли архив методичек нашей группы из Telegram. Раньше искали нужный PDF по 3 минуты, вспоминая месяц — сейчас находим по фразе из задачи».</p>
-          <p style="margin-top: 12px; font-weight: 700; color: var(--text);">Антон, староста 4 курса</p>
+          <div class="scenario-tag">Учебная группа</div>
+          <h3>Подготовка к сессии без листания чата</h3>
+          <p>Староста импортирует методички, билеты и решения за семестр в общую медиатеку. Участники находят нужный PDF по термину из задачи вместо поиска по дате.</p>
         </div>
         <div class="card">
-          <p>«Использую как умное "Избранное" между рабочим и домашним ноутбуком. Никого не заставлял переезжать, но пару коллег уже затянул через общую папку с ТЗ».</p>
-          <p style="margin-top: 12px; font-weight: 700; color: var(--text);">Дмитрий, backend-разработчик</p>
+          <div class="scenario-tag">Личное «Избранное»</div>
+          <h3>Синхронизация файлов между устройствами</h3>
+          <p>Сценарий работы в одиночку без приглашения собеседников: книги, проекты и рабочие заметки лежат в одном веб-пространстве с автоподборками по темам.</p>
         </div>
         <div class="card">
-          <p>«Нравится, что можно открыть сводку договора прямо в чате без скачивания, а интерфейс не перегружен каналами, сторис и рекламой».</p>
-          <p style="margin-top: 12px; font-weight: 700; color: var(--text);">Елена, фрилансер</p>
+          <div class="scenario-tag">Фриланс и малые команды</div>
+          <h3>Быстрая проверка ТЗ и договоров</h3>
+          <p>ИИ-сводка показывает сроки сдачи и ключевые пункты документа прямо в ленте сообщений — не нужно скачивать несколько версий файла вручную.</p>
         </div>
       </div>
     </div>
@@ -473,18 +463,21 @@
     </div>
   </section>
 
-  <!-- SIGNUP FORM (T3 + STRICT METRIKA VALIDATION RULE: <form> + button[type=submit][disabled]) -->
+  <!-- SIGNUP FORM (T3 + STRICT METRIKA VALIDATION RULE + form_error DIAGNOSTICS) -->
   <section id="signup">
     <div class="container">
       <div class="signup-wrap">
         <div>
           <h2 style="font-size: 30px; line-height: 1.2;">Начните за 30 секунд — без лишних полей</h2>
           <p>Не спрашиваем дату рождения и аватар на старте. Сразу после подтверждения вы попадёте в личное «Избранное» и сможете загрузить первый файл или импортировать архив из Telegram.</p>
+          <div class="proto-note">
+            Учебный прототип: форма демонстрирует сценарий регистрации и работу веб-аналитики. Реальные персональные данные не требуются и не передаются на внешний сервер.
+          </div>
         </div>
         <form id="signup-form" class="signup-form" action="thanks.html" method="get" novalidate>
           <div class="form-group">
-            <label for="contact-input">E-mail или телефон для входа</label>
-            <input type="text" id="contact-input" name="contact" placeholder="student@university.ru или +7 999 123-45-67" autocomplete="email" required />
+            <label for="contact-input">Тестовый e-mail или телефон</label>
+            <input type="text" id="contact-input" name="contact" placeholder="demo@example.test или +7 999 000-00-00" autocomplete="off" required />
             <div class="validation-hint" id="contact-hint">Введите корректный e-mail или российский номер телефона</div>
           </div>
           <div class="form-group">
@@ -496,7 +489,7 @@
           </div>
           <label class="checkbox-row">
             <input type="checkbox" id="consent-checkbox" required />
-            <span>Соглашаюсь с условиями использования учебного прототипа «Поток» и обработкой контактных данных для входа</span>
+            <span>Подтверждаю отправку тестовой формы учебного прототипа «Поток»</span>
           </label>
           <button type="submit" id="signup-submit" class="btn btn-primary" style="width: 100%;" disabled>
             Открыть «Поток» бесплатно
@@ -513,26 +506,12 @@
     <div>© 2026 Веб-мессенджер «Поток» · Учебный проект (Глещенко А. С., гр. 26-ПРИ-ппс-М)</div>
     <div class="footer-links">
       <a href="mailto:hello@potok-chat.example">hello@potok-chat.example</a>
-      <a href="tel:+74950001234">+7 (495) 000-12-34</a>
       <a href="https://vk.com/" target="_blank" rel="noopener">ВКонтакте</a>
       <a href="https://youtube.com/" target="_blank" rel="noopener">YouTube</a>
       <a href="https://habr.com/" target="_blank" rel="noopener">Хабр</a>
     </div>
   </div>
 </footer>
-
-<!-- Floating Analytics Debugger -->
-<button type="button" class="debug-toggle" id="debug-toggle">
-  Лог аналитики <span class="debug-badge" id="debug-count-badge">0</span>
-</button>
-<div class="debug-drawer" id="debug-drawer">
-  <div style="display:flex; justify-content:space-between; align-items:center;">
-    <strong>События трекеров (Live)</strong>
-    <span style="color:#94a3b8; font-size:11px;">analytics-config.js</span>
-  </div>
-  <div class="debug-status" id="debug-tracker-status"></div>
-  <div id="debug-event-list"></div>
-</div>
 
 <script>
   // --- Live Demo Data (T4 & T5) ---
@@ -541,14 +520,14 @@
       name: "ЛР2_Статистика_вариант2.pdf",
       topic: "Учёба и сессия",
       keywords: "критерий стьюдента статистика гипотеза выборка методичка",
-      context: "Избранное · 14 октября: «Скинул сюда методичку по проверке гипотез и критерию Стьюдента»",
+      context: "Избранное · 14 октября: «Методичка по проверке гипотез и критерию Стьюдента»",
       summary: "Краткая ИИ-сводка: пошаговый алгоритм проверки равенства средних по t-критерию Стьюдента при α = 0,05, расчёт степеней свободы и пример таблицы в Excel."
     },
     {
       name: "Договор_разработка_v3_финал.docx",
       topic: "Договоры и ТЗ",
       keywords: "срок сдачи договора оплата акт приёмка фриланс",
-      context: "Чат «Проект CRM» · 28 сентября: «Обновил пункт 4.2 про срок сдачи договора и этапность оплаты»",
+      context: "Чат «Проект CRM» · 28 сентября: «Обновлён пункт 4.2 про срок сдачи договора и этапность оплаты»",
       summary: "Краткая ИИ-сводка: срок сдачи этапа 1 — 15 рабочих дней, предоплата 40 %, приёмка акта в течение 5 рабочих дней, передача исключительных прав после оплаты."
     },
     {
@@ -561,8 +540,8 @@
     {
       name: "Макет_презентации_защита.pptx",
       topic: "Учёба и сессия",
-      keywords: "присылала маша презентация слайды защита графика",
-      context: "Чат «1 группа ПРИ» · 19 октября, Мария: «Ребята, присылаю финальный шаблон слайдов к защите»",
+      keywords: "шаблон слайдов презентация защита графика",
+      context: "Чат «Учебная группа» · 19 октября: «Финальный шаблон слайдов к защите»",
       summary: "Краткая ИИ-сводка: 14 слайдов шаблона защиты — постановка задачи, сравнение аналогов, архитектура, экономический расчёт и выводы."
     }
   ];
@@ -640,8 +619,8 @@
     study: [
       { title: "ЛР2_Статистика_вариант2.pdf", desc: "Найдено по теме: критерий Стьюдента · Избранное" },
       { title: "Конспект_Теория_принятия_решений.docx", desc: "Найдено по теме: матрицы решений, критерии Лапласа и Вальда" },
-      { title: "Вопросы_к_экзамену_осень2026.pdf", desc: "Контекст: «Староста закрепил билеты к сессии»" },
-      { title: "Макет_презентации_защита.pptx", desc: "Контекст: сообщение Марии от 19 октября" }
+      { title: "Вопросы_к_экзамену_осень2026.pdf", desc: "Контекст: «Билеты к сессии в закрепе группы»" },
+      { title: "Макет_презентации_защита.pptx", desc: "Контекст: сообщение от 19 октября" }
     ],
     contracts: [
       { title: "Договор_разработка_v3_финал.docx", desc: "ИИ-тег: оплата, сроки, акты · Сводка готова" },
@@ -714,12 +693,14 @@
     });
   });
 
-  // --- Strict Form Validation (Metrika lecture rule: button[type=submit] disabled until valid) ---
+  // --- Strict Form Validation (Metrika rule: disabled submit until valid + diagnostic form_error) ---
   const contactInput = document.getElementById("contact-input");
   const consentBox = document.getElementById("consent-checkbox");
   const submitBtn = document.getElementById("signup-submit");
   const contactHint = document.getElementById("contact-hint");
   let formStartTracked = false;
+  let lastErrorValue = "";
+  let formSubmitted = false;
 
   function isContactValid(val) {
     const v = val.trim();
@@ -730,18 +711,23 @@
   }
 
   function updateFormValidity() {
-    const validContact = isContactValid(contactInput.value);
-    if (!contactInput.value.trim()) {
+    const val = contactInput.value.trim();
+    const validContact = isContactValid(val);
+    if (!val) {
+      contactInput.classList.remove("invalid");
       contactHint.textContent = "Введите корректный e-mail или российский номер телефона";
       contactHint.className = "validation-hint";
     } else if (validContact) {
-      contactHint.textContent = "Контакт корректен — можно продолжать";
+      contactInput.classList.remove("invalid");
+      contactHint.textContent = "Формат контакта корректен — можно продолжать";
       contactHint.className = "validation-hint ok";
+      lastErrorValue = "";
     } else {
-      contactHint.textContent = "Проверьте формат: name@domain.ru или +7 (999) 123-45-67";
+      contactInput.classList.add("invalid");
+      contactHint.textContent = "Проверьте формат: demo@example.test или +7 (999) 000-00-00";
       contactHint.className = "validation-hint err";
     }
-    submitBtn.disabled = !(validContact && consentBox.checked);
+    submitBtn.disabled = !(validContact && consentBox.checked) || formSubmitted;
   }
 
   contactInput.addEventListener("focus", () => {
@@ -751,11 +737,22 @@
     }
   });
   contactInput.addEventListener("input", updateFormValidity);
+  contactInput.addEventListener("blur", () => {
+    const val = contactInput.value.trim();
+    if (val && !isContactValid(val) && val !== lastErrorValue) {
+      lastErrorValue = val;
+      window.PotokAnalytics.track("form_error", { field: "contact" });
+    }
+  });
   consentBox.addEventListener("change", updateFormValidity);
 
   document.getElementById("signup-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    if (submitBtn.disabled) return;
+    if (submitBtn.disabled || formSubmitted) return;
+    formSubmitted = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Переход...";
+
     const tariff = document.getElementById("tariff-select").value;
     const method = contactInput.value.includes("@") ? "email" : "phone";
     const targetUrl = "thanks.html?status=ok&tariff=" + encodeURIComponent(tariff) + "&method=" + encodeURIComponent(method);
@@ -767,11 +764,6 @@
         window.location.href = targetUrl;
       }
     );
-  });
-
-  // --- Debug Drawer Toggle ---
-  document.getElementById("debug-toggle").addEventListener("click", () => {
-    document.getElementById("debug-drawer").classList.toggle("open");
   });
 </script>
 </body>
