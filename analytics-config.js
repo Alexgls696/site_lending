@@ -1,12 +1,16 @@
 /**
  * Конфигурация систем веб-аналитики для лендинга веб-мессенджера «Поток»
- * Подключённые системы: Яндекс.Метрика (114761237) и Google Analytics 4 (G-CBERZ8ZNXP)
+ * Подключённые системы:
+ *  - Яндекс.Метрика (114761237)
+ *  - Google Analytics 4 (G-CBERZ8ZNXP)
+ *  - Пиксель VK Рекламы (Top.Mail.Ru) — укажите ваш 7-значный ID в VK_PIXEL_ID
  */
 
 window.POTOK_ANALYTICS_CONFIG = {
   YM_COUNTER_ID: 114761237,
   GA4_MEASUREMENT_ID: "G-CBERZ8ZNXP",
-  GA4_DEBUG_MODE: true
+  GA4_DEBUG_MODE: true,
+  VK_PIXEL_ID: "3828857" // <-- Вставьте сюда ID пикселя из кабинета VK Рекламы, например "3825927"
 };
 
 (function () {
@@ -63,6 +67,35 @@ window.POTOK_ANALYTICS_CONFIG = {
     });
   }
 
+  // ---------- 3. Инициализация Пикселя VK Рекламы (Top.Mail.Ru / _tmr) ----------
+  const vkPixelId = cfg.VK_PIXEL_ID ? String(cfg.VK_PIXEL_ID).trim() : "";
+  if (vkPixelId !== "" && /^\d+$/.test(vkPixelId)) {
+    window._tmr = window._tmr || [];
+    window._tmr.push({
+      id: vkPixelId,
+      type: "pageView",
+      start: (new Date()).getTime()
+    });
+
+    (function (d, w, id) {
+      if (d.getElementById(id)) return;
+      var ts = d.createElement("script");
+      ts.type = "text/javascript";
+      ts.async = true;
+      ts.id = id;
+      ts.src = "https://top-fwz1.mail.ru/js/code.js";
+      var f = function () {
+        var s = d.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(ts, s);
+      };
+      if (w.opera == "[object Opera]") {
+        d.addEventListener("DOMContentLoaded", f, false);
+      } else {
+        f();
+      }
+    })(document, window, "tmr-code");
+  }
+
   // Соответствие имён событий для GA4
   const GA4_EVENT_MAP = {
     signup_complete: "sign_up",
@@ -100,6 +133,17 @@ window.POTOK_ANALYTICS_CONFIG = {
         );
         window.gtag("event", gaName, gaPayload);
         targets.push("GA4:" + gaName);
+      }
+
+      // Пиксель VK Рекламы (JS-событие reachGoal)
+      if (vkPixelId !== "" && /^\d+$/.test(vkPixelId)) {
+        window._tmr = window._tmr || [];
+        window._tmr.push({
+          type: "reachGoal",
+          id: vkPixelId,
+          goal: eventName
+        });
+        targets.push("VK#" + vkPixelId);
       }
 
       // Яндекс.Метрика (используем встроенный callback Метрики перед редиректом + страховка 1500 мс)
